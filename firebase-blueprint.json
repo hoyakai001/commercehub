@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "E-commerce product details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Product name" },
+        "sku": { "type": "string", "description": "Stock Keeping Unit" },
+        "category": { "type": "string", "description": "Product category" },
+        "distributorPrice": { "type": "number", "description": "Price from Distributor to Me (Cost)" },
+        "agentPrice": { "type": "number", "description": "Price from Me to Agent" },
+        "sellingPrice": { "type": "number", "description": "Final price to Customer" },
+        "stock": { "type": "number", "description": "Current stock quantity" },
+        "agentId": { "type": "string", "description": "ID of the agent/supplier" },
+        "description": { "type": "string", "description": "Product description" },
+        "deleted": { "type": "boolean", "description": "Soft delete flag" },
+        "deletedAt": { "type": "string", "format": "date-time", "description": "Soft delete timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["name", "distributorPrice", "agentPrice", "sellingPrice", "stock"]
+    },
+    "Agent": {
+      "title": "Agent",
+      "description": "Agent or supplier details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Agent name" },
+        "contact": { "type": "string", "description": "Contact information" },
+        "commissionRate": { "type": "number", "description": "Commission rate percentage" },
+        "commissionAmount": { "type": "number", "description": "Fixed commission amount" },
+        "deleted": { "type": "boolean", "description": "Soft delete flag" },
+        "deletedAt": { "type": "string", "format": "date-time", "description": "Soft delete timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["name"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Customer name" },
+        "category": { "type": "string", "enum": ["散戶", "朋友", "親友", "網路", "其他"], "description": "Customer category" },
+        "phone": { "type": "string", "description": "Phone number" },
+        "address": { "type": "string", "description": "Shipping address" },
+        "email": { "type": "string", "description": "Email address" },
+        "deleted": { "type": "boolean", "description": "Soft delete flag" },
+        "deletedAt": { "type": "string", "format": "date-time", "description": "Soft delete timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["name"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Sales transaction record",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "ID of the product sold" },
+        "productName": { "type": "string", "description": "Name of the product at time of sale" },
+        "customerId": { "type": "string", "description": "ID of the customer" },
+        "customerName": { "type": "string", "description": "Name of the customer" },
+        "channel": { "type": "string", "enum": ["蝦皮", "官網", "實體", "Facebook", "Instagram", "Threads", "其他"], "description": "Sales channel" },
+        "status": { "type": "string", "enum": ["已完成", "退貨", "銷毀"], "description": "Sale status" },
+        "deliveryMethod": { "type": "string", "enum": ["面交", "自取", "超商", "宅配", "其他"], "description": "Delivery method" },
+        "shippingFee": { "type": "number", "description": "Shipping fee amount" },
+        "shippingFeeType": { "type": "string", "enum": ["賣家付", "買家付"], "description": "Who pays shipping" },
+        "discount": { "type": "number", "description": "Discount amount" },
+        "shippingStatus": { "type": "string", "enum": ["待發貨", "已發貨", "已送達", "無須發貨"], "description": "Shipping status" },
+        "quantity": { "type": "number", "description": "Quantity sold" },
+        "distributorPrice": { "type": "number", "description": "Cost at time of sale" },
+        "agentPrice": { "type": "number", "description": "Price to agent at time of sale" },
+        "unitPrice": { "type": "number", "description": "Final price to customer" },
+        "totalPrice": { "type": "number", "description": "Total sale amount" },
+        "saleDate": { "type": "string", "format": "date-time", "description": "Date of sale" },
+        "agentId": { "type": "string", "description": "ID of the agent responsible" },
+        "agentName": { "type": "string", "description": "Name of the agent at time of sale" },
+        "deleted": { "type": "boolean", "description": "Soft delete flag" },
+        "deletedAt": { "type": "string", "format": "date-time", "description": "Soft delete timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Record creation timestamp" }
+      },
+      "required": ["productId", "quantity", "unitPrice", "totalPrice", "saleDate"]
+    },
+    "AppLog": {
+      "title": "Application Log",
+      "description": "History of user actions",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["CREATE", "UPDATE", "DELETE", "RESTORE"], "description": "Action type" },
+        "collection": { "type": "string", "description": "Target collection name" },
+        "targetId": { "type": "string", "description": "ID of the target document" },
+        "user": { "type": "string", "description": "Email of the user who performed the action" },
+        "detail": { "type": "string", "description": "Description of the action" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Action timestamp" }
+      },
+      "required": ["type", "collection", "targetId", "user", "createdAt"]
+    },
+    "ErrorLog": {
+      "title": "Error Log",
+      "description": "History of system errors",
+      "type": "object",
+      "properties": {
+        "errorMessage": { "type": "string", "description": "Error message" },
+        "functionName": { "type": "string", "description": "Name of the function where the error occurred" },
+        "user": { "type": "string", "description": "Email of the user (if authenticated)" },
+        "stack": { "type": "string", "description": "Error stack trace" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Error timestamp" }
+      },
+      "required": ["errorMessage", "functionName", "user", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "System user information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "User email address" },
+        "name": { "type": "string", "description": "User display name" },
+        "role": { "type": "string", "enum": ["admin", "staff"], "description": "User permissions role" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Account setup timestamp" }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of products"
+    },
+    "/agents/{agentId}": {
+      "schema": "Agent",
+      "description": "Collection of agents"
+    },
+    "/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Collection of customers"
+    },
+    "/sales/{saleId}": {
+      "schema": "Sale",
+      "description": "Collection of sales records"
+    },
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "System user profiles"
+    },
+    "/logs/{logId}": {
+      "schema": "AppLog",
+      "description": "Operation history"
+    },
+    "/error_logs/{errorId}": {
+      "schema": "ErrorLog",
+      "description": "Error history"
+    }
+  }
+}

@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && exists(userPath())
+        && get(userPath()).data.role == 'admin';
+    }
+
+    function isActiveUser() {
+      return isAuthenticated()
+        && exists(userPath())
+        && get(userPath()).data.status == 'active';
+    }
+
+    function canWrite() {
+      return isAdmin() || isActiveUser();
+    }
+
+    // Schema validation helpers — only check fields that are always required
+    function validProduct() {
+      let d = request.resource.data;
+      return d.distributorPrice is number && d.distributorPrice >= 0
+          && d.agentPrice       is number && d.agentPrice       >= 0
+          && d.sellingPrice     is number && d.sellingPrice     >= 0
+          && d.stock            is number && d.stock            >= 0;
+    }
+
+    function validSale() {
+      let d = request.resource.data;
+      return d.totalPrice       is number && d.totalPrice       >= 0
+          && d.quantity         is number && d.quantity         >= 0
+          && d.distributorPrice is number && d.distributorPrice >= 0;
+    }
+
+    match /products/{id} {
+      allow read: if isAuthenticated();
+      allow create, update: if canWrite() && validProduct();
+      allow delete: if isAdmin();
+    }
+
+    match /agents/{id} {
+      allow read: if isAuthenticated();
+      allow create, update: if canWrite();
+      allow delete: if isAdmin();
+    }
+
+    match /customers/{id} {
+      allow read: if isAuthenticated();
+      allow create, update: if canWrite();
+      allow delete: if isAdmin();
+    }
+
+    match /sales/{id} {
+      allow read: if isAuthenticated();
+      allow create, update: if canWrite() && validSale();
+      allow delete: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read:   if isAuthenticated() && (request.auth.uid == uid || isAdmin());
+      allow create: if isAuthenticated() && request.auth.uid == uid;
+      allow update: if isAdmin()
+        || (isAuthenticated() && request.auth.uid == uid
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.permissions == resource.data.permissions);
+      allow delete: if isAdmin();
+    }
+
+    match /logs/{id} {
+      allow create: if isAuthenticated();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /error_logs/{id} {
+      allow create: if isAuthenticated();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /backups/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /_backups/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /test/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Aggregated report summaries — written by canWrite() on sale ops, read by all authenticated
+    match /reports_summary/{id} {
+      allow read: if isAuthenticated();
+      allow write: if canWrite();
+    }
+
+    // Archive collections: written by admin maintenance ops, never read by users
+    match /archive_sales/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /archive_products/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny-all for every other path not explicitly listed above.
+    // This is the secure-by-default fallback.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
